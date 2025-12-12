@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPS game</title>
+    <link rel="stylesheet" href="RPS.css">
+</head>
+<style>
+    .image-container{
+    display:flex;
+    align-items: center;
+    justify-content:center;
+    font-size: 70px;
+    padding:10px;
+    margin-top: 10px;
+}
+.image{
+    display:flex;
+    padding:50px;
+    background-color: aqua;
+    margin:20px;
+    border-radius: 50%;
+    height:50px;
+    width:50px;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+   
+}
+.image:hover{
+    opacity: 0.5;
+}
+
+body{
+    background-color:black;
+    color:white;
+}
+
+.score-bored{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    padding:20px;
+    margin:10px;
+    gap:5rem;
+}
+ .score{
+    font-size: 20px;
+
+ }
+
+ .msg{
+      
+    justify-content: center;
+    align-items: center;
+    background-color: azure;
+    color:black;
+    font-size: 20px;
+    display:inline-block;
+    padding:10px;
+    border-radius: 10px;
+ }
+
+ .container{
+    display:flex;
+    justify-content: center;
+    align-items: center;
+ }
+
+</style>
+<body>
+    <div class="image-container">
+        <div class="image" id="sisser">✌</div>
+        <div class="image" id="rock">✊</div>
+        <div class="image" id="paper">🤚</div>
+    </div>
+<div class="score-bored">
+   <div class="score"> <p id="user">0</p>
+    <p>you</p></div>
+    <div class="score">
+        <p id="comp">0</p>
+        <p>computer</p>
+    </div>
+</div>
+
+<div class="container"><div class="msg">start game</div></div>
+<script src="RPS.js">
+    let user=0;
+let comp=0;
+let userr=document.querySelector("#user");
+let compu=document.querySelector("#comp");
+let msg=document.querySelector(".msg")
+
+
+const showwinner=(userwin)=>{
+    if(userwin===true){
+        console.log("you win");
+        user++;
+       console.log(user);
+       msg.style.backgroundColor="green";
+       msg.innerText="you win";
+       userr.innerText=user;
+
+       
+
+    }else{
+        console.log("you lose");
+        msg.style.backgroundColor="red";
+
+        comp++;
+        console.log(comp);
+        msg.innerText="you lose";
+        compu.innerText=comp;
+    }
+
+}
+const compchoice=()=>{
+    let choice=["rock","paper","sisser"];
+    let randomID=Math.floor(Math.random()*3);
+    return choice[randomID];
+}
+
+const playgame=(userchoice)=>{
+     console.log("user choice is=" ,userchoice);
+     let compuchoice=compchoice()
+    console.log("comp choice is=",compuchoice);
+ let userwin=true;
+    if(userchoice===compuchoice){
+        console.log("game is draw");
+         msg.style.backgroundColor="yellow";
+         msg.innerText="game is draw";
+    }else
+       
+        {
+        
+    if(userchoice==="rock"){
+       userwin=compuchoice==="paper"?false:true;
+
+        }
+    
+    else if(userchoice==="paper")
+        userwin=compuchoice==="sisser"? false:true;
+    else{
+        userwin=compuchoice==="rock"?false:true;
+    }
+    
+    }
+     showwinner(userwin);
+    };
+
+
+    images.forEach((image)=>{
+        image.addEventListener("click",()=>{
+            const userchoice=image.getAttribute("Id")
+            console.log("you choses an option" ,userchoice);
+            playgame(userchoice);
+
+        });
+});
+
+</script>
+</body>
+
+</html>
