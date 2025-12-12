@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>ChatMITS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    /* Intro Screen */
+    #introScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #0d0d0d 0%, #1a1a3e 50%, #0d0d0d 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+    
+    #introScreen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-text {
+      font-size: 48px;
+      font-weight: bold;
+      color: #3399ff;
+      display: flex;
+      gap: 8px;
+    }
+
+    .intro-letter {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInLetter 0.8s forwards;
+      position: relative;
+    }
+
+    @keyframes fadeInLetter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Wave effect particles */
+    .wave-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #3399ff;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: waveFloat 2s ease-out forwards;
+      box-shadow: 0 0 10px #3399ff, 0 0 20px #3399ff;
+    }
+
+    @keyframes waveFloat {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0.3);
+        opacity: 0;
+      }
+    }
+
+    body::after{
+      content:"";
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(to top, rgba(51,153,255,0.15), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    body {
+      background: #0d0d0d;
+      color: #3399ff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      border-bottom: 2px solid #3399ff;
+      background: #1a1a1a;
+      color: white;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 60;
+      height: 56px;
+    }
+
+    .top-left { font-size: 20px; font-weight: bold; color: #3399ff; cursor: pointer; }
+    .chatmits { color:#3399ff; font-weight: bold; font-size: 20px; margin-left: 8px; }
+
+    .top-right {
+      display: flex;
+      gap: 10px;
+      position: relative;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 5px 12px;
+      border: 1px solid #3399ff;
+      border-radius: 20px;
+      background: #0d0d0d;
+      cursor: pointer;
+      font-size: 14px;
+      color: white;
+      margin:2px;
+      transition: all 0.3s ease;
+    }
+    .btn:hover { background: #3399ff; color: white; }
+
+    #btns { display:none; }
+
+    /* Feedback Box */
+    #feedbackBox {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100%);
+      width: 95%;
+      max-width: 820px;
+      background: #1a1a1a;
+      border-top: 1px solid #3399ff;
+      border-radius: 0 0 10px 10px;
+      padding: 10px;
+      z-index: 70;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+      pointer-events: none;
+    }
+    
+    #feedbackBox.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #feedbackInput {
+      width: 78%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #3399ff;
+      background: #0d0d0d;
+      color: white;
+      resize: vertical;
+      min-height: 40px;
+      overflow-y: hidden;
+    }
+    #feedbackSend {
+      position: absolute;
+      padding: 8px 12px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #3399ff;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #feedbackSend:hover{ background:#0077ff; }
+
+    /* Welcome center */
+    #welcomeSection {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      margin-top: 80px;
+      padding: 20px;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    .title { font-size: 24px; font-weight: bold; margin-bottom: 5px; color: #3399ff; }
+    .subtitle { font-size: 16px; margin-bottom: 20px; color: white; }
+    .filters-text { text-align: center; font-size: 12px; color: #3399ff; margin-top: 5px; }
+
+    /* Messages area */
+    .messages {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 70px 10px 90px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .messages::-webkit-scrollbar {
+      display: none;
+    }
+
+    .msg {
+      max-width: 70%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      word-wrap: break-word;
+      animation: msgSlideIn 0.3s ease;
+    }
+    
+    @keyframes msgSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg.right { 
+      background: #3399ff; 
+      color: white; 
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Chat Input */
+    .chat-box {
+      display: flex;
+      align-items: center;
+      background: #1a1a1a;
+      border: 1px solid #3399ff;
+      border-radius: 25px;
+      padding: 8px 12px;
+      width: calc(100% - 20px);
+      max-width: 720px;
+      margin: 0 auto;
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-sizing: border-box;
+      z-index: 80;
+      gap: 8px;
+    }
+
+    .chat-box.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .chat-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      padding: 6px;
+      color: white;
+      background: transparent;
+      min-width: 0;
+    }
+    .chat-icons { display: flex; gap: 8px; align-items:center; }
+    .chat-icon { 
+      cursor: pointer; 
+      font-size: 22px; 
+      background: transparent; 
+      border: none; 
+      color: #3399ff;
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 0 2px #3399ff);
+    }
+    .chat-icon:hover {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 5px #3399ff);
+    }
+    .chat-icon:active {
+      transform: scale(0.95);
+    }
+    .chat-icon.active {
+      color: #00ff00;
+      animation: iconPulse 1.5s infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { filter: drop-shadow(0 0 5px #00ff00); }
+      50% { filter: drop-shadow(0 0 15px #00ff00); }
+    }
+
+    /* Plus dropdown */
+    .dropdown { 
+      position: absolute; 
+      width: 110px;
+      bottom: 100%; 
+      left: 0;  
+      background: linear-gradient(135deg, #1a1a3e 0%, #0d2847 100%);
+      border: 2px solid #3399ff; 
+      border-radius: 12px; 
+      box-shadow: 0px 4px 20px rgba(51, 153, 255, 0.4); 
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      flex-direction: column; 
+      padding: 8px; 
+      z-index: 100; 
+      margin-bottom: 8px; 
+    }
+    
+    .dropdown.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .dropdown button { 
+      display:flex; 
+      align-items:center; 
+      justify-content: flex-start; 
+      gap: 8px; 
+      padding: 10px 12px; 
+      border:none; 
+      background: rgba(51, 153, 255, 0.1); 
+      color: #3399ff; 
+      cursor:pointer; 
+      font-size: 14px; 
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    .dropdown button:hover{ 
+      background: #3399ff; 
+      color: white; 
+      transform: translateX(5px);
+    }
+   
+    /* Responsive */
+    @media (max-width: 900px){
+      #feedbackInput { width: 70%; }
+      .chat-box { max-width: calc(100% - 20px); }
+    }
+
+    @media (max-width: 480px){
+      #btns { display:flex; }
+      .btn { display:none; }
+      .chat-box { 
+        padding: 8px; 
+        gap: 6px;
+        width: calc(100% - 16px);
+        max-width: none;
+        bottom: 8px;
+      }
+      .msg {
+        max-width: 80%;
+      }
+      .dropdown { left:5px; }
+      #cameraBtn { font-size: 20px; }
+      #phoneBtn { font-size: 20px; }
+      .messages {
+        padding: 70px 8px 100px 8px;
+      }
+      .intro-text {
+        font-size: 36px;
+      }
+    }
+
+    /* Camera/Phone overlays - Icon centered */
+    #cameraSection, #phoneSection {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 55;
+      font-size: 80px;
+      color: #3399ff;
+      filter: drop-shadow(0 0 20px #3399ff);
+      cursor: pointer;
+      animation: iconFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-10px); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -340px;
+      width: 330px;
+      height: 100%;
+      background: #1a1a1a;
+      color: white;
+      padding: 15px 20px 20px 15px;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      margin: 10px;
+      scrollbar-width: none;
+      border-radius: 20px;
+    }
+
+    .sidebar.active { left: 0; }
+    .overlay { 
+      position: fixed; 
+      top:0; 
+      left:0; 
+      width:100%; 
+      height:100%; 
+      background: rgba(0,0,0,0.6); 
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index:85; 
+    }
+    .overlay.active { 
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .filter-group{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .filter-btn{ 
+      display:flex; 
+      position: relative; 
+      padding: 12px; 
+      border: none; 
+      border-radius: 12px; 
+      background: black; 
+      color: white; 
+      font-size: 14px; 
+      cursor: pointer; 
+      z-index: 1; 
+      overflow:hidden; 
+      transition: transform 0.3s ease-in-out; 
+      text-align: center; 
+      align-items: center; 
+      justify-content: center; 
+      white-space: nowrap;
+      width:85px; 
+    }
+
+    .filter-btn::before { 
+      content:""; 
+      position:absolute; 
+      inset:-3px; 
+      border-radius: inherit; 
+      padding:3px; 
+      background: linear-gradient(45deg, aqua, blue, purple, pink); 
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); 
+      -webkit-mask-composite: xor; 
+      mask-composite: exclude; 
+      opacity: 0; 
+      transition: opacity 0.5s ease; 
+      z-index: 1; 
+    }
+    .filter-btn:hover::before{ opacity:1; }
+    .filter-btn:hover{ transform: scale(1.05); box-shadow: 0 0 25px rgba(0, 200, 255, 0.6); }
+
+    /* firefly */
+    .firefly { 
+      position: fixed; 
+      width: 8px; 
+      height: 8px; 
+      background: radial-gradient(circle, #3399ff 0%, transparent 70%); 
+      border-radius: 50%; 
+      pointer-events: none; 
+      opacity: 0.9; 
+      animation: flyUp 1.8s forwards; 
+      box-shadow: 0 0 8px #3399ff, 0 0 12px white; 
+    }
+    @keyframes flyUp { 
+      0% {transform: translateY(0) scale(1); opacity:1;} 
+      50% {opacity:0.9;} 
+      100% {transform: translateY(-150px) scale(0.3); opacity:0;} 
+    }
+
+    /* Tips box */
+    .tips { 
+      height:auto; 
+      width:150px; 
+      display: flex;
+      flex-direction: column; 
+      padding:10px; 
+      background:#1a1a1a; 
+      border-top:1px solid #3399ff; 
+      margin: 10px; 
+      right: 0px; 
+      top:50px; 
+      border-radius: 10px; 
+      position: absolute; 
+      z-index: 70;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    
+    .tips.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    #code { 
+      background:#1a1a1a; 
+      border-radius: 10px; 
+      padding: 5px; 
+      color:aliceblue; 
+      margin:2px; 
+      width:120px; 
+      border-top:1px solid #3399ff; 
+      text-align:center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    #code:hover {
+      background: #2a2a2a;
+    }
+
+    .menu-dropdown { 
+      position: absolute; 
+      right: 10px; 
+      top: 50px; 
+      width:150px; 
+      flex-direction: column; 
+      padding:10px; 
+      background:#1a1a1a; 
+      border-top:1px solid #3399ff; 
+      border-radius:10px; 
+      z-index: 70;
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    
+    .menu-dropdown.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .menu-dropdown button { 
+      margin:4px 0; 
+      padding:8px; 
+      border-radius:6px; 
+      background:#0d0d0d; 
+      color:#fff; 
+      border:1px solid #2b2b2b; 
+      cursor:pointer; 
+      text-align:left;
+      transition: background 0.2s ease;
+    }
+    .menu-dropdown button:hover {
+      background: #2a2a2a;
+    }
+
+    #ageSlider{
+      margin-bottom: 6px;
+      width:260px;
+    }
+
+    .cham{
+      margin-left: 15px;
+      margin-right: 40px;
+      background-color: transparent;
+    }
+
+    .bon{
+      margin:3px;
+    }
+
+    .newchat{
+      cursor: pointer;
+      background-color: black;
+      font-size: larger;
+      color:#f0f1f2;
+      align-items: start;
+      width:120px;
+      font-weight: bold;
+      padding:10px;
+      border-radius: 10px;
+      left:10px;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .newchat:hover{ 
+      transform: scale(1.05); 
+      box-shadow: 0 0 25px rgba(0, 200, 255, 0.6); 
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 62px;
+      height: 34px;
+      margin:4px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 20px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color:#3399ff;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    #connectingText {
+      position:absolute; 
+      top:-25px; 
+      left:15px; 
+      font-size:12px; 
+      color:#3399ff; 
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    #connectingText.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Screen -->
+  <div id="introScreen">
+    <div class="intro-text" id="introText"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div class="top-left" id="menuToggle">☰</div>
+      <div class="chatmits"> ChatMITS </div>
+    </div>
+
+    <div class="top-right">
+      <button class="btn" id="feedbackBtn">Feedback</button>
+      <button class="btn" id="tipsBtn">Tips</button>
+      <button class="btn" id="btns">⋮</button>
+    </div>
+
+    <div class="menu-dropdown" id="menuDropdown">
+      <button id="feedbackMenuBtn">Feedback</button>
+      <button id="tipsMenuBtn">Tips</button>
+      <button id="cameraMenuBtn">📹 Camera</button>
+      <button id="phoneMenuBtn">📞 Call</button>
+      <button id="cache">cache</button>
+      <div class="ai">
+       <p>AImode</p> <label class="switch"> 
+          <input type="checkbox" id="toggleBtn">
+          <span class="slider"></span>
+        </label>
+        <p>video call</p> <label class="switch"> 
+          <input type="checkbox" id="toggleBtn2">
+          <span class="slider"></span>
+        </label>
+        <p>voice call</p><label class="switch"> 
+          <input type="checkbox" id="toggleBtn3">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Box -->
+  <div id="feedbackBox">
+    <textarea id="feedbackInput" placeholder="Write your feedback..." rows="3"></textarea>
+    <button id="feedbackSend">Send</button>
+  </div>
+
+  <!-- Tips box -->
+  <div class="tips" id="tipsBox">
+    <div id="code">.sendfeedback</div>
+    <div id="code">.sendfeedback</div>
+    <div id="code">.sendfeedback</div>
+    <div id="code">.sendfeedback</div>
+    <div id="code">.sendfeedback</div>
+    <div id="code">.sendfeedback</div>
+  </div>
+
+  <!-- Welcome Center -->
+  <div class="center" id="welcomeSection">
+    <div class="title">Anonymous. Connect Instantly. Chat Freely.</div>
+    <div class="subtitle"><b>anonymous user</b></div>
+    <div class="filters-text">Filters connect you with the right people, and smart tips make chats fun & safe.</div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages" id="messages"></div>
+
+  <!-- Chat Box -->
+  <div class="chat-box" id="chatBox">
+    <div style="position:relative;">
+      <span id="plus-btn" style="font-weight:bold; font-size:18px; color:white; cursor:pointer;">+</span>
+      <div class="dropdown" id="dropdown">
+        <button class="bon" id="uploadImage">🖼️ Images</button>
+        <button class="bon" id="uploadVideo">🎬 Videos</button>
+      </div>
+    </div>
+
+    <span id="connectingText">Connecting...</span>
+
+    <input type="text" id="chatInput" placeholder="Say something ...">
+    <div class="chat-icons">
+      <button class="chat-icon" id="cameraBtn">📹</button>
+      <button class="chat-icon" id="phoneBtn">📞</button>
+      <button class="chat-icon" id="micSendBtn">🎤</button>
+    </div>
+  </div>
+
+  <!-- Camera & Phone overlays - Just Icons -->
+  <div id="cameraSection">📹</div>
+  <div id="phoneSection">📞</div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+   <button class="newchat">+New chat</button>
+    <h2 style="margin-bottom:6px;">Filters</h2>
+    <label style="font-size:14px;">Gender</label>
+    <div class="filter-group">
+      <button class="filter-btn">He</button>
+      <button class="filter-btn">She</button>
+    </div>
+
+    <label style="margin-top:6px;">Age</label>
+    <div class="cham">
+    <div id="ageSlider" class="ageSlider"></div></div>
+    <div class="age-values">Age: <span id="minAge">16</span> - <span id="maxAge">65</span></div>
+
+    <label style="margin-top:10px;">Mood</label>
+    <div class="filter-group">
+      <button class="filter-btn">😊</button><button class="filter-btn">😔</button><button class="filter-btn">🤩</button>
+      <button class="filter-btn">🥸</button><button class="filter-btn">😎</button><button class="filter-btn">😍</button>
+      <button class="filter-btn">🤣</button><button class="filter-btn">😅</button><button class="filter-btn">🥹</button>
+      <button class="filter-btn">😒</button><button class="filter-btn">🫠</button><button class="filter-btn">😑</button>
+      <button class="filter-btn">😭</button><button class="filter-btn">🥲</button><button class="filter-btn">🙃</button>
+      <button class="filter-btn">🙂</button><button class="filter-btn">😇</button><button class="filter-btn">🥰</button>
+      <button class="filter-btn">😘</button><button class="filter-btn">🤨</button><button class="filter-btn">🤪</button>
+      <button class="filter-btn">😜</button><button class="filter-btn">😝</button><button class="filter-btn">😐</button>
+      <button class="filter-btn">🤐</button><button class="filter-btn">😵‍💫</button><button class="filter-btn">😬</button>
+      <button class="filter-btn">🫢</button><button class="filter-btn">🤭</button><button class="filter-btn">🫡</button>
+      <button class="filter-btn">🥱</button><button class="filter-btn">😴</button><button class="filter-btn">🤧</button>
+    </div>
+
+    <label style="margin-top:10px;">Interests</label>
+    <div class="filter-group">
+      <button class="filter-btn">Coding</button><button class="filter-btn">Music</button><button class="filter-btn">Movies</button>
+      <button class="filter-btn">Sports</button><button class="filter-btn">Gaming</button><button class="filter-btn">Reading</button>
+      <button class="filter-btn">Travel</button><button class="filter-btn">Cooking</button><button class="filter-btn">Gym</button>
+      <button class="filter-btn">Yoga</button><button class="filter-btn">Art</button><button class="filter-btn">Drawing</button>
+      <button class="filter-btn">painting</button><button class="filter-btn">Sketching</button><button class="filter-btn">Dance</button>
+      <button class="filter-btn">Photography</button><button class="filter-btn">Advanture</button><button class="filter-btn">anime</button>
+      <button class="filter-btn">cartoon</button><button class="filter-btn">Spirituality</button><button class="filter-btn">Meditation</button>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.0/nouislider.min.js"></script>
+  <script>
+    // Intro Animation
+    const introScreen = document.getElementById('introScreen');
+    const introText = document.getElementById('introText');
+    const text = "ChatMITS";
+    
+    // Create letters with staggered animation
+    text.split('').forEach((letter, index) => {
+      const span = document.createElement('span');
+      span.className = 'intro-letter';
+      span.textContent = letter;
+      span.style.animationDelay = `${index * 0.15}s`;
+      introText.appendChild(span);
+      
+      // Create wave particles for each letter
+      setTimeout(() => {
+        createWaveParticles(span, index);
+      }, index * 150 + 800);
+    });
+
+    // Wave particle effect
+    function createWaveParticles(element, index) {
+      const rect = element.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      
+      for (let i = 0; i < 12; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'wave-particle';
+        document.body.appendChild(particle);
+        
+        const angle = (i / 12) * Math.PI * 2;
+        const distance = 80 + Math.random() * 40;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        particle.style.left = centerX + 'px';
+        particle.style.top = centerY + 'px';
+        particle.style.setProperty('--tx', tx + 'px');
+        particle.style.setProperty('--ty', ty + 'px');
+        particle.style.animationDelay = `${i * 0.05}s`;
+        
+        setTimeout(() => particle.remove(), 2000);
+      }
+    }
+
+    // Hide intro after animation
+    setTimeout(() => {
+      introScreen.classList.add('hide');
+      setTimeout(() => {
+        introScreen.style.display = 'none';
+      }, 800);
+    }, text.length * 150 + 2000);
+
+    // DOM elements
+    const newchat = document.querySelector(".newchat");
+    const chatInput = document.getElementById('chatInput');
+    const micSendBtn = document.getElementById('micSendBtn');
+    const messages = document.getElementById('messages');
+    const welcomeSection = document.getElementById('welcomeSection');
+    const chatBox = document.getElementById('chatBox');
+    const plusBtn = document.getElementById("plus-btn");
+    const dropdown = document.getElementById("dropdown");
+    const topleft = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuButton = document.getElementById("btns");
+    const menuDropdown = document.getElementById("menuDropdown");
+    const feedbackBtn = document.getElementById("feedbackBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackInput = document.getElementById("feedbackInput");
+    const feedbackSend = document.getElementById("feedbackSend");
+    const tipsBtn = document.getElementById("tipsBtn");
+    const tipsBox = document.getElementById("tipsBox");
+    const code = document.querySelectorAll("#code");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const phoneBtn = document.getElementById("phoneBtn");
+    const cameraMenuBtn = document.getElementById("cameraMenuBtn");
+    const phoneMenuBtn = document.getElementById("phoneMenuBtn");
+    const cameraSection = document.getElementById("cameraSection");
+    const phoneSection = document.getElementById("phoneSection");
+    const connectingText = document.getElementById("connectingText");
+    const feedbackMenuBtn = document.getElementById("feedbackMenuBtn");
+    const tipsMenuBtn = document.getElementById("tipsMenuBtn");
+    const uploadImage = document.getElementById("uploadImage");
+    const uploadVideo = document.getElementById("uploadVideo");
+
+    let isCameraActive = false;
+    let isPhoneActive = false;
+
+    // Prevent viewport resize on keyboard open (mobile)
+    let lastHeight = window.innerHeight;
+    window.addEventListener('resize', () => {
+      if (window.innerHeight < lastHeight) {
+        // Keyboard opened - keep viewport stable
+        document.body.style.height = lastHeight + 'px';
+      } else {
+        lastHeight = window.innerHeight;
+        document.body.style.height = '100vh';
+      }
+    });
+
+    // New chat handler
+    newchat.addEventListener("click", () => {
+      messages.innerHTML = "";
+      chatInput.value = "";
+      micSendBtn.textContent = "🎤";
+      
+      // Reset camera/phone
+      isCameraActive = false;
+      isPhoneActive = false;
+      cameraSection.style.display = "none";
+      phoneSection.style.display = "none";
+      cameraBtn.classList.remove('active');
+      phoneBtn.classList.remove('active');
+      cameraBtn.disabled = false;
+      phoneBtn.disabled = false;
+      chatBox.classList.remove('disabled');
+      
+      welcomeSection.style.display = "flex";
+      dropdown.classList.remove("show");
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    // Sidebar toggle
+    topleft.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      overlay.classList.add("active");
+    });
+
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+      
+      // Close camera/phone if active
+      if (isCameraActive || isPhoneActive) {
+        isCameraActive = false;
+        isPhoneActive = false;
+        cameraSection.style.display = "none";
+        phoneSection.style.display = "none";
+        cameraBtn.classList.remove('active');
+        phoneBtn.classList.remove('active');
+        cameraBtn.disabled = false;
+        phoneBtn.disabled = false;
+        chatBox.classList.remove('disabled');
+      }
+    });
+
+    // Menu dropdown toggle
+    menuButton.addEventListener("click", () => {
+      menuDropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click",(e) => {
+      if(!menuButton.contains(e.target) && !menuDropdown.contains(e.target)){
+        menuDropdown.classList.remove("show");
+      }
+    });
+
+    // Tips toggle
+    tipsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      tipsBox.classList.toggle("show");
+    });
+
+    tipsMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      tipsBox.classList.toggle("show");
+      menuDropdown.classList.remove("show");
+    });
+
+    document.addEventListener("click",(e)=>{
+      if (!tipsBox.contains(e.target) && !tipsBtn.contains(e.target) && !tipsMenuBtn.contains(e.target)) {
+        tipsBox.classList.remove("show");
+      }
+    });
+
+    code.forEach(item => {
+      item.addEventListener("click", () => {
+        alert("you clicked " + item.innerText);
+      });
+    });
+
+    // Feedback toggle
+    feedbackBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      feedbackBox.classList.toggle("show");
+    });
+
+    feedbackMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      feedbackBox.classList.toggle("show");
+      menuDropdown.classList.remove("show");
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!feedbackBox.contains(event.target) && !feedbackBtn.contains(event.target) && !feedbackMenuBtn.contains(event.target)) {
+        feedbackBox.classList.remove("show");
+      }
+    });
+
+    // Send feedback
+    feedbackSend.addEventListener("click", () => {
+      const feedback = feedbackInput.value.trim();
+      if (feedback.length > 0) {
+        alert("✅ Feedback sent: " + feedback);
+        feedbackInput.value = "";
+        feedbackBox.classList.remove("show");
+      } else {
+        alert("⚠️ Please enter feedback before sending.");
+      }
+    });
+
+    // Camera handler - Toggle on/off
+    function handleCamera() {
+      if (!isCameraActive) {
+        // Turn on camera
+        isCameraActive = true;
+        welcomeSection.style.display = "none";
+        cameraSection.style.display = "block";
+        phoneBtn.disabled = true;
+        cameraBtn.classList.add('active');
+        chatBox.classList.add('disabled');
+        connectingText.classList.add("show");
+        connectingText.textContent = "Camera Active";
+        setTimeout(() => { connectingText.classList.remove("show"); }, 2000);
+      } else {
+        // Turn off camera
+        isCameraActive = false;
+        cameraSection.style.display = "none";
+        phoneBtn.disabled = false;
+        cameraBtn.classList.remove('active');
+        chatBox.classList.remove('disabled');
+        if (messages.children.length === 0) welcomeSection.style.display = "flex";
+      }
+      menuDropdown.classList.remove("show");
+    }
+
+    // Phone handler - Toggle on/off
+    function handlePhone() {
+      if (!isPhoneActive) {
+        // Turn on phone
+        isPhoneActive = true;
+        welcomeSection.style.display = "none";
+        phoneSection.style.display = "block";
+        cameraBtn.disabled = true;
+        phoneBtn.classList.add('active');
+        chatBox.classList.add('disabled');
+        connectingText.classList.add("show");
+        connectingText.textContent = "Call Active";
+        setTimeout(() => { connectingText.classList.remove("show"); }, 2000);
+      } else {
+        // Turn off phone
+        isPhoneActive = false;
+        phoneSection.style.display = "none";
+        cameraBtn.disabled = false;
+        phoneBtn.classList.remove('active');
+        chatBox.classList.remove('disabled');
+        if (messages.children.length === 0) welcomeSection.style.display = "flex";
+      }
+      menuDropdown.classList.remove("show");
+    }
+
+    cameraBtn.addEventListener("click", handleCamera);
+    cameraMenuBtn && cameraMenuBtn.addEventListener("click", handleCamera);
+    phoneBtn.addEventListener("click", handlePhone);
+    phoneMenuBtn && phoneMenuBtn.addEventListener("click", handlePhone);
+
+    // Click on camera/phone icon to close
+    cameraSection.addEventListener("click", handleCamera);
+    phoneSection.addEventListener("click", handlePhone);
+
+    // ESC to close
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (isCameraActive) handleCamera();
+        if (isPhoneActive) handlePhone();
+      }
+    });
+
+    // Age Slider
+    var ageSlider = document.getElementById('ageSlider');
+    var minAge = document.getElementById('minAge');
+    var maxAge = document.getElementById('maxAge');
+    if (ageSlider && typeof noUiSlider !== 'undefined') {
+      noUiSlider.create(ageSlider, {
+        start: [16, 65],
+        connect: true,
+        step: 1,
+        range: { 'min': 16, 'max': 65 }
+      });
+      ageSlider.noUiSlider.on('update', function(values, handle) {
+        if (handle === 0) minAge.innerHTML = Math.round(values[0]);
+        else maxAge.innerHTML = Math.round(values[1]);
+      });
+    }
+
+    // Fireflies
+    const spawnFireflies = (count) => {
+      const rect = chatBox.getBoundingClientRect();
+      for (let i=0;i<count;i++){ 
+        createFirefly(rect.left + Math.random()*rect.width, rect.top + Math.random()*rect.height); 
+      }
+    };
+
+    const createFirefly = (x,y) => {
+      const firefly = document.createElement("div");
+      firefly.className = "firefly";
+      document.body.appendChild(firefly);
+      firefly.style.left = x + "px";
+      firefly.style.top = y + "px";
+      const driftX = (Math.random() - 0.5) * 150;
+      firefly.style.transition = "transform 1.8s ease-out";
+      firefly.style.transform = `translate(${driftX}px, -180px) scale(${Math.random()*0.7+0.3})`;
+      setTimeout(()=> firefly.remove(), 1800);
+    };
+
+    // Input handler with mic/send toggle
+    chatInput.addEventListener('input', () => {
+      if (chatInput.value.trim().length > 0) {
+        micSendBtn.textContent = "📤";
+        welcomeSection.style.display = "none";
+      } else {
+        micSendBtn.textContent = "🎤";
+        if (messages.children.length === 0 && !isCameraActive && !isPhoneActive) {
+          welcomeSection.style.display = "flex";
+        }
+      }
+      spawnFireflies(6);
+    });
+
+    // Send message with proper scroll
+    function sendMessage() {
+      if (chatInput.value.trim().length > 0 && !isCameraActive && !isPhoneActive) {
+        const msg = document.createElement('div');
+        msg.classList.add('msg', 'right');
+        msg.textContent = chatInput.value;
+        messages.appendChild(msg);
+        chatInput.value = "";
+        micSendBtn.textContent = "🎤";
+
+        // Smooth scroll to bottom
+        setTimeout(() => {
+          messages.scrollTo({
+            top: messages.scrollHeight,
+            behavior: "smooth"
+          });
+        }, 50);
+        
+        chatInput.focus();
+      }
+    }
+
+    micSendBtn.addEventListener('click', () => {
+      if (micSendBtn.textContent === "📤") sendMessage();
+      else alert("🎤 Mic feature (not implemented)");
+    });
+
+    chatInput.addEventListener('keypress', (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Plus dropdown toggle
+    plusBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      dropdown.classList.toggle("show");
+    });
+
+    document.addEventListener("click",(event)=>{
+      if(!plusBtn.contains(event.target) && !dropdown.contains(event.target)){
+        dropdown.classList.remove("show");
+      }
+    });
+
+    // Upload handlers
+    uploadImage.addEventListener("click", () => {
+      alert("🖼️ Image upload feature coming soon!");
+      dropdown.classList.remove("show");
+    });
+
+    uploadVideo.addEventListener("click", () => {
+      alert("🎬 Video upload feature coming soon!");
+      dropdown.classList.remove("show");
+    });
+
+    // Filter buttons
+    let buttons = document.querySelectorAll(".filter-btn");
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        alert(btn.textContent + " filter selected");
+      });
+    });
+
+    // Toggle switches
+    const toggleBtn = document.getElementById('toggleBtn');
+    toggleBtn.addEventListener('change', function() {
+      if (this.checked) {
+        console.log("AI Mode is ON");
+      } else {
+        console.log("AI Mode is OFF");
+      }
+    });
+
+    const cache = document.querySelector("#cache");
+    cache.addEventListener("click", () => {
+      alert("Cache cleared!");
+    });
+
+    // Auto-resize textarea
+    feedbackInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = (this.scrollHeight) + 'px';
+    });
+
+    // Prevent body scroll when input focused (mobile fix)
+    chatInput.addEventListener('focus', () => {
+      setTimeout(() => {
+        messages.scrollTo({
+          top: messages.scrollHeight,
+          behavior: "smooth"
+        });
+      }, 300);
+    });
+  </script>
+</body>
+</html>
